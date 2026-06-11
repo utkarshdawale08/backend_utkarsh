@@ -123,8 +123,44 @@ const updateProfile = async (req, res) => {
   }
 };
 
+const deleteProfile = async (req, res) => {
+  const rollNumberQuery = req.query.rollNumber;
+  if (!rollNumberQuery) {
+    return res.status(400).json({
+      success: false,
+      message: "rollNumber query parameter is required to select the profile to delete",
+    });
+  }
+
+  try {
+    const deletedProfile = await Profile.findOneAndDelete({
+      userId: req.user._id,
+      rollNumber: rollNumberQuery,
+    });
+
+    if (!deletedProfile) {
+      return res.status(404).json({
+        success: false,
+        message: "User does not exist",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete profile error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error while deleting profile",
+    });
+  }
+};
+
 module.exports = {
   createProfile,
   getProfile,
   updateProfile,
+  deleteProfile,
 };
